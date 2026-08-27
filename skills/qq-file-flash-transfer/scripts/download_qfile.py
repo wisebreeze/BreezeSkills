@@ -83,21 +83,35 @@ def extract_files(data):
     Returns list of {id, name, size, md5} dicts.
     The file entry has a 'physical' dict whose 'id' is the download fileid,
     and 'url' is empty (must be fetched via BatchDownload API).
+
+    File entries can be nested at any depth inside the Nuxt payload
+    (e.g. inside file_list arrays), so we recursively walk the full
+    resolved tree looking for dicts with a 'physical.id' string.
     """
     files = []
-    for item in data:
-        if isinstance(item, dict):
-            resolved = resolve_ref(data, item)
-            phys = resolved.get("physical")
+    seen_ids = set()
+
+    def walk(obj):
+        if isinstance(obj, dict):
+            phys = obj.get("physical")
             if isinstance(phys, dict) and phys.get("id"):
                 fid = phys["id"]
-                if isinstance(fid, str) and len(fid) > 50:
+                if isinstance(fid, str) and len(fid) > 50 and fid not in seen_ids:
+                    seen_ids.add(fid)
                     files.append({
                         "id": fid,
-                        "name": resolved.get("name", "unknown"),
-                        "size": int(resolved.get("file_physical_size", 0)),
-                        "md5": resolved.get("file_md5", ""),
+                        "name": obj.get("name", "unknown"),
+                        "size": int(obj.get("file_physical_size", 0) or 0),
+                        "md5": obj.get("file_md5", ""),
                     })
+            for v in obj.values():
+                walk(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                walk(v)
+
+    for item in data:
+        walk(resolve_ref(data, item))
     return files
 
 
