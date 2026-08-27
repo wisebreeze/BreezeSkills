@@ -10,6 +10,7 @@ other agents that support agent skills.
 | Skill | Description |
 |---|---|
 | `mcpe-native-modding` | Develop native mods and hooks for MCPE (Minecraft: Pocket Edition) Android arm64 in C++ (default) or Rust, supporting two runtimes: preloader (BedrockTools methodology), BreezeAPI (Dobby + QuickJS), and Rust (mtbinloader2 patterns). |
+| `qq-file-flash-transfer` | Download files from QQ File Flash Transfer (`qfile.qq.com/q/<code>`) share links without login or browser. Calls the BatchDownload tRPC API with HMAC-SHA1 signature, downloads with HTTP Range (resume) + MD5 verification. |
 
 ## Layout
 
